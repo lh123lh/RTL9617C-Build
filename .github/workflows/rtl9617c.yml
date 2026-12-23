@@ -91,6 +91,22 @@ jobs:
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
 
+    - name: Apply custom kernel configuration
+      run: |
+        configs=(openwrt/target/linux/taurus/config-6.18)
+        found=()
+        for config in "${configs[@]}"; do
+          [ ! -f "$config" ] || found+=("$config")
+        done
+        if [ "${#found[@]}" -ne 1 ]; then
+          echo "Expected exactly one RTL9617C kernel config, found ${#found[@]}" >&2
+          exit 1
+        fi
+        config="${found[0]}"
+        echo "Applying kernel.config to $config"
+        perl openwrt/scripts/kconfig.pl '+' "$config" kernel.config > "$config.merged"
+        mv "$config.merged" "$config"
+
     - name: Download package
       id: package
       run: |
